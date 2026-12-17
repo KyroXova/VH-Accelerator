@@ -7,7 +7,10 @@ modId="vhaccelerator"
 version="1.0.0"
 displayName="VH Accelerator"
 authors="HoYin1600p, KyroXova"
-description='''Startup profiling, canonical resource/property caches, and memory/loading diagnostics ported to NeoForge 26.3.'''
+description='''Universal startup, resource-loading, and lazy on-demand model baking optimizations for NeoForge 26.3.'''
+
+[[mixins]]
+config="vhaccelerator.mixins.json"
 
 [[dependencies.vhaccelerator]]
     modId="neoforge"

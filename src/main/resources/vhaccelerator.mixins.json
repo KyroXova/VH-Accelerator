@@ -1,0 +1,21 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "compatibilityLevel": "JAVA_25",
+  "package": "dev.hoyin1600p.vhaccelerator.mixin",
+  "mixins": [
+    "FilePackResourcesMixin",
+    "SharedZipFileAccessInvoker"
+  ],
+  "client": [
+    "client.ModelBakerImplAccessor",
+    "client.ModelBakerImplInvoker",
+    "client.ModelBakeryInternerInvoker",
+    "client.ModelBakeryMixin",
+    "client.ModelManagerMixin",
+    "client.ClientLanguageMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
