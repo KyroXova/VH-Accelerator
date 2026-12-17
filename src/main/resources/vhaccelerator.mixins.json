@@ -9,8 +9,6 @@
   ],
   "client": [
     "client.ModelBakerImplAccessor",
-    "client.ModelBakerImplInvoker",
-    "client.ModelBakeryInternerInvoker",
     "client.ModelBakeryMixin",
     "client.ModelManagerMixin",
     "client.ClientLanguageMixin"

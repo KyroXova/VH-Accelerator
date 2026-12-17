@@ -22,10 +22,12 @@ import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.lang.reflect.Constructor;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -44,6 +46,61 @@ public abstract class ModelBakeryMixin {
     @Shadow @Final private StandaloneModelLoader.LoadedModels standaloneModels;
     @Shadow @Final private AnimationLoader.PendingAnimations pendingAnimations;
 
+    @Unique
+    private static volatile Constructor<?> vhaccelerator$internerCtor;
+    @Unique
+    private static volatile Constructor<?> vhaccelerator$bakerCtor;
+
+    @Unique
+    private static ModelBaker.Interner vhaccelerator$newInterner() {
+        try {
+            Constructor<?> ctor = vhaccelerator$internerCtor;
+            if (ctor == null) {
+                Class<?> cls = Class.forName(
+                        "net.minecraft.client.resources.model.ModelBakery$InternerImpl",
+                        true,
+                        ModelBakery.class.getClassLoader()
+                );
+                ctor = cls.getDeclaredConstructor();
+                ctor.setAccessible(true);
+                vhaccelerator$internerCtor = ctor;
+            }
+            return (ModelBaker.Interner) ctor.newInstance();
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to construct ModelBakery$InternerImpl", e);
+        }
+    }
+
+    @Unique
+    private static ModelBaker vhaccelerator$newBaker(
+            ModelBakery bakery,
+            MaterialBaker materials,
+            ModelBaker.Interner interner,
+            ModelBakery.MissingModels missingModels
+    ) {
+        try {
+            Constructor<?> ctor = vhaccelerator$bakerCtor;
+            if (ctor == null) {
+                Class<?> cls = Class.forName(
+                        "net.minecraft.client.resources.model.ModelBakery$ModelBakerImpl",
+                        true,
+                        ModelBakery.class.getClassLoader()
+                );
+                ctor = cls.getDeclaredConstructor(
+                        ModelBakery.class,
+                        MaterialBaker.class,
+                        ModelBaker.Interner.class,
+                        ModelBakery.MissingModels.class
+                );
+                ctor.setAccessible(true);
+                vhaccelerator$bakerCtor = ctor;
+            }
+            return (ModelBaker) ctor.newInstance(bakery, materials, interner, missingModels);
+        } catch (ReflectiveOperationException e) {
+            throw new IllegalStateException("Failed to construct ModelBakery$ModelBakerImpl", e);
+        }
+    }
+
     @Inject(method = "bakeModels", at = @At("HEAD"), cancellable = true)
     private void vhaccelerator$bakeModelsLazily(
             MaterialBaker materials,
@@ -55,9 +112,9 @@ public abstract class ModelBakeryMixin {
         }
 
         long t0 = System.nanoTime();
-        ModelBaker.Interner interner = ModelBakeryInternerInvoker.vhaccelerator$create();
+        ModelBaker.Interner interner = vhaccelerator$newInterner();
         ModelBakery.MissingModels missingModels = ModelBakery.MissingModels.bake(this.missingModel, materials, interner);
-        ModelBaker baker = ModelBakerImplInvoker.vhaccelerator$create(
+        ModelBaker baker = vhaccelerator$newBaker(
                 (ModelBakery) (Object) this,
                 materials,
                 interner,
